@@ -1,0 +1,42 @@
+[
+  {
+    "meeting_id": "2026-01-20-ai-models-standup",
+    "meeting_type": "standup",
+    "team": "ai-models",
+    "participants": ["dr.chen", "ml.engineer.patel", "data.scientist.kim"],
+    "date": "2026-01-20",
+    "notes": "Discussed progress on the virtual cell model. Training data quality is improving with the new preprocessing pipeline. Blocker: Need higher resolution imaging data from CryoSEM team to improve protein structure predictions. Action item: Schedule sync with imaging team next week. Also exploring transformer architectures for sequence-to-structure predictions."
+  },
+  {
+    "meeting_id": "2026-01-21-cryosem-standup",
+    "meeting_type": "standup",
+    "team": "cryosem",
+    "participants": ["dr.martinez", "imaging.lead.wong", "tech.specialist.brown"],
+    "date": "2026-01-21",
+    "notes": "New blockface algorithm showing 40% improvement in resolution. Successfully imaged mitochondrial cristae at unprecedented detail. Data pipeline to AI team needs optimization - current transfer takes 6 hours for large datasets. Decision: Will prioritize the protein structure imaging requested by AI models team. Looking into automated segmentation using the new algorithm."
+  },
+  {
+    "meeting_id": "2026-01-22-inflammation-standup",
+    "meeting_type": "standup",
+    "team": "inflammation",
+    "participants": ["dr.johnson", "researcher.lee", "lab.tech.garcia"],
+    "date": "2026-01-22",
+    "notes": "Inflammation sensor prototype showing promising results in tissue samples. Detected IL-6 and TNF-alpha with 95% accuracy. Challenge: Real-time monitoring requires faster signal processing. Discussed potential collaboration with data platform team for streaming data infrastructure. Need to validate sensors in living tissue next."
+  },
+  {
+    "meeting_id": "2026-01-23-cross-functional-ai-imaging",
+    "meeting_type": "cross-functional",
+    "team": "ai-models",
+    "participants": ["dr.chen", "dr.martinez", "imaging.lead.wong", "ml.engineer.patel"],
+    "date": "2026-01-23",
+    "notes": "Joint meeting between AI models and CryoSEM teams. Discussed data requirements for virtual cell model training. CryoSEM team will provide high-resolution protein structure images in new standardized format. Decision: Create shared data pipeline with automated quality checks. AI team will provide feedback loop to improve imaging parameters. Timeline: Initial dataset ready in 2 weeks."
+  },
+  {
+    "meeting_id": "2026-01-24-leadership-sync",
+    "meeting_type": "all-hands",
+    "team": "leadership",
+    "participants": ["ceo.zhang", "cto.wilson", "research.director.kumar"],
+    "date": "2026-01-24",
+    "notes": "Q1 priority review. Top priorities: 1) Accelerate virtual cell model development - critical for disease prediction capabilities. 2) Scale CryoSEM imaging throughput to support AI training needs. 3) Advance inflammation sensing to clinical trials. Discussed resource allocation - will add 2 ML engineers to AI models team. Concern raised about data infrastructure bottlenecks affecting multiple teams."
+  }
+]

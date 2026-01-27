@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Insights Agent - Biohub</title>
+    <style>
+        :root {
+            --primary: #0066cc;
+            --primary-dark: #004d99;
+            --secondary: #00a67e;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        header p {
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--primary);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .result-section {
+            margin-top: 2rem;
+        }
+
+        .result-section h3 {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .entity-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: #e0f2fe;
+            color: #0369a1;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            margin: 0.25rem;
+        }
+
+        .topic-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            margin: 0.25rem;
+        }
+
+        .insight-card {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid var(--warning);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .insight-card h4 {
+            color: #92400e;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-item {
+            padding: 0.75rem;
+            background: #f1f5f9;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-item.decision {
+            border-left: 3px solid var(--success);
+        }
+
+        .action-item.blocker {
+            border-left: 3px solid var(--error);
+        }
+
+        .action-item.follow-up {
+            border-left: 3px solid var(--primary);
+        }
+
+        .stats {
+            display: flex;
+            gap: 2rem;
+            padding: 1rem;
+            background: #f1f5f9;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .meeting-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .meeting-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .meeting-item:hover {
+            background: #f8fafc;
+        }
+
+        .meeting-item h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .meeting-item p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.125rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-left: 0.5rem;
+        }
+
+        .badge-team {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-type {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Meeting Insights Agent</h1>
+            <p>AI-powered cross-meeting insight discovery for Biohub</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" data-tab="ingest">Ingest Meeting</button>
+            <button class="tab" data-tab="query">Query Insights</button>
+            <button class="tab" data-tab="goals">Goals/OKRs</button>
+            <button class="tab" data-tab="history">Meeting History</button>
+        </div>
+
+        <!-- Ingest Meeting Tab -->
+        <div id="ingest-tab" class="tab-content">
+            <div class="card">
+                <h2>Ingest New Meeting</h2>
+                <form id="meeting-form">
+                    <div class="grid">
+                        <div class="form-group">
+                            <label for="meeting-id">Meeting ID</label>
+                            <input type="text" id="meeting-id" placeholder="e.g., 2026-01-26-imaging-standup" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="meeting-type">Meeting Type</label>
+                            <select id="meeting-type" required>
+                                <option value="standup">Standup</option>
+                                <option value="all-hands">All-Hands</option>
+                                <option value="1:1">1:1</option>
+                                <option value="cross-functional">Cross-Functional</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="team">Team</label>
+                            <select id="team" required>
+                                <option value="ai-models">AI Models</option>
+                                <option value="cryosem">CryoSEM</option>
+                                <option value="therapeutics">Therapeutics</option>
+                                <option value="inflammation">Inflammation</option>
+                                <option value="immune-programming">Immune Programming</option>
+                                <option value="data-platform">Data Platform</option>
+                                <option value="leadership">Leadership</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="participants">Participants (comma-separated)</label>
+                        <input type="text" id="participants" placeholder="e.g., dr.smith, eng.jones, researcher.lee">
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">Meeting Notes</label>
+                        <textarea id="notes" placeholder="Paste or type meeting notes here..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        Process Meeting
+                    </button>
+                </form>
+            </div>
+
+            <div id="meeting-result" class="hidden">
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="entities-count">0</div>
+                        <div class="stat-label">Entities</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="topics-count">0</div>
+                        <div class="stat-label">Topics</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="insights-count">0</div>
+                        <div class="stat-label">Insights</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="processing-time">0</div>
+                        <div class="stat-label">ms</div>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div class="card">
+                        <h3>Entities Extracted</h3>
+                        <div id="entities-list"></div>
+                    </div>
+                    <div class="card">
+                        <h3>Topics Classified</h3>
+                        <div id="topics-list"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Cross-Meeting Insights</h3>
+                    <div id="insights-list"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Action Items</h3>
+                    <div id="actions-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Query Insights Tab -->
+        <div id="query-tab" class="tab-content hidden">
+            <div class="card">
+                <h2>Query Cross-Meeting Insights</h2>
+                <form id="query-form">
+                    <div class="form-group">
+                        <label for="query">Your Question</label>
+                        <textarea id="query" placeholder="e.g., What connections exist between imaging work and AI model training?" rows="3"></textarea>
+                    </div>
+                    <div class="grid">
+                        <div class="form-group">
+                            <label for="time-range">Time Range</label>
+                            <select id="time-range">
+                                <option value="7d">Last 7 days</option>
+                                <option value="30d" selected>Last 30 days</option>
+                                <option value="90d">Last 90 days</option>
+                                <option value="all">All time</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-teams">Filter by Teams (optional)</label>
+                            <input type="text" id="filter-teams" placeholder="e.g., cryosem, ai-models">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        Search Insights
+                    </button>
+                </form>
+            </div>
+
+            <div id="query-result" class="hidden">
+                <div class="card">
+                    <h3>Insights Found</h3>
+                    <div id="query-insights"></div>
+                </div>
+                <div class="card">
+                    <h3>Related Meetings</h3>
+                    <div id="related-meetings"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Goals Tab -->
+        <div id="goals-tab" class="tab-content hidden">
+            <div class="card">
+                <h2>Configure Organizational Goals</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1rem;">
+                    Goals are used to score insight relevance and prioritize cross-meeting connections.
+                </p>
+                <form id="goals-form">
+                    <div class="form-group">
+                        <label for="quarter">Quarter</label>
+                        <input type="text" id="quarter" placeholder="e.g., Q1-2026" value="Q1-2026">
+                    </div>
+                    <div class="form-group">
+                        <label for="goals-json">Goals (JSON format)</label>
+                        <textarea id="goals-json" rows="10">[
+  {"id": "g1", "title": "Build AI models to predict cell behavior", "priority": 1},
+  {"id": "g2", "title": "Advance imaging technologies for biological systems", "priority": 2},
+  {"id": "g3", "title": "Develop inflammation sensing and measurement tools", "priority": 3},
+  {"id": "g4", "title": "Program immune cells for early disease detection", "priority": 4}
+]</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-secondary">
+                        Save Goals
+                    </button>
+                </form>
+            </div>
+
+            <div id="current-goals" class="card">
+                <h3>Current Goals</h3>
+                <div id="goals-list">
+                    <p style="color: var(--text-muted);">No goals configured yet.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history-tab" class="tab-content hidden">
+            <div class="card">
+                <h2>Processed Meetings</h2>
+                <div class="meeting-list" id="meetings-list">
+                    <p style="color: var(--text-muted);">No meetings processed yet.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                
+                tab.classList.add('active');
+                document.getElementById(`${tab.dataset.tab}-tab`).classList.remove('hidden');
+                
+                // Load data for specific tabs
+                if (tab.dataset.tab === 'history') loadMeetings();
+                if (tab.dataset.tab === 'goals') loadGoals();
+            });
+        });
+
+        // Set default date
+        document.getElementById('date').valueAsDate = new Date();
+
+        // Meeting form submission
+        document.getElementById('meeting-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = e.target.querySelector('button');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Processing...';
+            
+            const participants = document.getElementById('participants').value
+                .split(',')
+                .map(p => p.trim())
+                .filter(p => p);
+            
+            const payload = {
+                meeting_id: document.getElementById('meeting-id').value,
+                meeting_type: document.getElementById('meeting-type').value,
+                team: document.getElementById('team').value,
+                date: document.getElementById('date').value,
+                participants: participants,
+                notes: document.getElementById('notes').value,
+            };
+            
+            try {
+                const res = await fetch(`${API_BASE}/ingest-meeting`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                
+                const data = await res.json();
+                displayMeetingResult(data);
+            } catch (err) {
+                alert('Error processing meeting: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Process Meeting';
+            }
+        });
+
+        function displayMeetingResult(data) {
+            document.getElementById('meeting-result').classList.remove('hidden');
+            
+            // Stats
+            document.getElementById('entities-count').textContent = data.entities?.length || 0;
+            document.getElementById('topics-count').textContent = data.topics?.length || 0;
+            document.getElementById('insights-count').textContent = data.insights?.length || 0;
+            document.getElementById('processing-time').textContent = data.processing_time_ms;
+            
+            // Entities
+            const entitiesList = document.getElementById('entities-list');
+            if (data.entities && data.entities.length > 0) {
+                entitiesList.innerHTML = data.entities.map(e => 
+                    `<span class="entity-tag">${e.name || e} (${e.type || 'entity'})</span>`
+                ).join('');
+            } else {
+                entitiesList.innerHTML = '<p style="color: var(--text-muted)">No entities extracted</p>';
+            }
+            
+            // Topics
+            const topicsList = document.getElementById('topics-list');
+            if (data.topics && data.topics.length > 0) {
+                topicsList.innerHTML = data.topics.map(t => 
+                    `<span class="topic-tag">${t}</span>`
+                ).join('');
+            } else {
+                topicsList.innerHTML = '<p style="color: var(--text-muted)">No topics classified</p>';
+            }
+            
+            // Insights
+            const insightsList = document.getElementById('insights-list');
+            if (data.insights && data.insights.length > 0) {
+                insightsList.innerHTML = data.insights.map(i => `
+                    <div class="insight-card">
+                        <h4>High-Impact Score: ${i.high_impact_score || 'N/A'}</h4>
+                        <p>${JSON.stringify(i, null, 2)}</p>
+                    </div>
+                `).join('');
+            } else {
+                insightsList.innerHTML = '<p style="color: var(--text-muted)">No cross-meeting insights found yet. Process more meetings to discover connections.</p>';
+            }
+            
+            // Actions
+            const actionsList = document.getElementById('actions-list');
+            if (data.action_items && data.action_items.length > 0) {
+                const items = data.action_items[0];
+                let html = '';
+                if (items.decisions) {
+                    items.decisions.forEach(d => {
+                        html += `<div class="action-item decision"><strong>Decision:</strong> ${d}</div>`;
+                    });
+                }
+                if (items.blockers) {
+                    items.blockers.forEach(b => {
+                        html += `<div class="action-item blocker"><strong>Blocker:</strong> ${b}</div>`;
+                    });
+                }
+                if (items.follow_ups) {
+                    items.follow_ups.forEach(f => {
+                        html += `<div class="action-item follow-up"><strong>Follow-up:</strong> ${f}</div>`;
+                    });
+                }
+                actionsList.innerHTML = html || '<p style="color: var(--text-muted)">No action items found</p>';
+            } else {
+                actionsList.innerHTML = '<p style="color: var(--text-muted)">No action items found</p>';
+            }
+        }
+
+        // Query form submission
+        document.getElementById('query-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = e.target.querySelector('button');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Searching...';
+            
+            const teamsInput = document.getElementById('filter-teams').value;
+            const teams = teamsInput ? teamsInput.split(',').map(t => t.trim()) : null;
+            
+            const payload = {
+                query: document.getElementById('query').value,
+                time_range: document.getElementById('time-range').value,
+                teams: teams,
+            };
+            
+            try {
+                const res = await fetch(`${API_BASE}/query-insights`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                
+                const data = await res.json();
+                displayQueryResult(data);
+            } catch (err) {
+                alert('Error querying insights: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Search Insights';
+            }
+        });
+
+        function displayQueryResult(data) {
+            document.getElementById('query-result').classList.remove('hidden');
+            
+            const insightsDiv = document.getElementById('query-insights');
+            if (data.insights && data.insights.length > 0) {
+                insightsDiv.innerHTML = data.insights.map(i => `
+                    <div class="insight-card">
+                        <p>${i.summary}</p>
+                        <small>Meetings analyzed: ${i.meetings_analyzed}</small>
+                    </div>
+                `).join('');
+            } else {
+                insightsDiv.innerHTML = '<p>No insights found for this query.</p>';
+            }
+            
+            const meetingsDiv = document.getElementById('related-meetings');
+            if (data.related_meetings && data.related_meetings.length > 0) {
+                meetingsDiv.innerHTML = data.related_meetings.map(m => `
+                    <div class="meeting-item">
+                        <h4>${m.meeting_id}</h4>
+                        <span class="badge badge-team">${m.team}</span>
+                    </div>
+                `).join('');
+            } else {
+                meetingsDiv.innerHTML = '<p>No related meetings found.</p>';
+            }
+        }
+
+        // Goals form submission
+        document.getElementById('goals-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            try {
+                const goals = JSON.parse(document.getElementById('goals-json').value);
+                const payload = {
+                    goals: goals,
+                    quarter: document.getElementById('quarter').value,
+                };
+                
+                const res = await fetch(`${API_BASE}/ingest-goals`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                
+                const data = await res.json();
+                alert(data.message);
+                loadGoals();
+            } catch (err) {
+                alert('Error saving goals: ' + err.message);
+            }
+        });
+
+        async function loadGoals() {
+            try {
+                const res = await fetch(`${API_BASE}/goals`);
+                const data = await res.json();
+                
+                const list = document.getElementById('goals-list');
+                if (data.goals && data.goals.length > 0) {
+                    list.innerHTML = data.goals.map((g, i) => `
+                        <div class="action-item">
+                            <strong>Priority ${g.priority || i + 1}:</strong> ${g.title}
+                            <span class="badge badge-type">${g.quarter || ''}</span>
+                        </div>
+                    `).join('');
+                } else {
+                    list.innerHTML = '<p style="color: var(--text-muted)">No goals configured yet.</p>';
+                }
+            } catch (err) {
+                console.error('Error loading goals:', err);
+            }
+        }
+
+        async function loadMeetings() {
+            try {
+                const res = await fetch(`${API_BASE}/meetings`);
+                const data = await res.json();
+                
+                const list = document.getElementById('meetings-list');
+                if (data.meetings && data.meetings.length > 0) {
+                    list.innerHTML = data.meetings.reverse().map(m => `
+                        <div class="meeting-item">
+                            <h4>${m.meeting_id}</h4>
+                            <p>${m.date}</p>
+                            <span class="badge badge-team">${m.team}</span>
+                            <span class="badge badge-type">${m.meeting_type}</span>
+                        </div>
+                    `).join('');
+                } else {
+                    list.innerHTML = '<p style="color: var(--text-muted)">No meetings processed yet.</p>';
+                }
+            } catch (err) {
+                console.error('Error loading meetings:', err);
+            }
+        }
+
+        // Load initial data
+        loadGoals();
+    </script>
+</body>
+</html>
